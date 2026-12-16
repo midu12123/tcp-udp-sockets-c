@@ -1,5 +1,5 @@
-tcp/servidor_chat
-tcp/cliente_chat
-udp/servidor_eco
-udp/cliente_ping
+tcp/chat_server
+tcp/chat_client
+udp/echo_server
+udp/ping_client
 .DS_Store
