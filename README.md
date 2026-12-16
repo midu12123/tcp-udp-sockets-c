@@ -1,23 +1,23 @@
-# Sockets TCP e UDP em C
+# TCP and UDP sockets in C
 
-Projeto pessoal de programação de redes em C com a API de sockets POSIX, no seguimento da cadeira de **Introdução às Redes de Computadores** da Licenciatura em Engenharia Eletrónica (LEE) do Instituto Superior Técnico.
+A personal network programming project in C with the POSIX sockets API, following on from the **Introduction to Computer Networks** course of the BSc in Electronics Engineering at Instituto Superior Técnico (IST).
 
-São duas aplicações cliente-servidor que mostram as diferenças práticas entre **TCP** (com ligação, fiável, fluxo de bytes) e **UDP** (sem ligação, sem garantias, datagramas).
+It has two client-server applications that show the practical differences between **TCP** (connection-oriented, reliable, byte stream) and **UDP** (connectionless, no guarantees, datagrams).
 
-## 1. Chat TCP com vários clientes
+## 1. Multi-client TCP chat
 
 `tcp/servidor_chat.c` · `tcp/cliente_chat.c`
 
-- O servidor atende **vários clientes numa só thread** com `select()`, sem bloquear em nenhum deles.
-- As mensagens de cada cliente são reenviadas (broadcast) para todos os outros.
-- O TCP é um fluxo de bytes, não de mensagens: uma linha pode chegar partida ou juntada com outras. Por isso o servidor guarda um buffer por cliente e só processa as linhas completas (separadas por `\n`).
-- Comandos: `/nick <nome>`, `/lista` e `/sair`.
-- O servidor lida com desligações abruptas sem ir abaixo (`SIGPIPE` ignorado e `send` repetido até enviar tudo).
-- O cliente também usa `select()` para ler do teclado e do socket ao mesmo tempo.
+- The server handles **several clients in a single thread** with `select()`, without blocking on any of them.
+- Each client's messages are broadcast to all the others.
+- TCP is a byte stream, not a message stream: a line can arrive split or merged with others. The server therefore keeps one buffer per client and only processes complete lines (separated by `\n`).
+- Commands: `/nick <name>`, `/lista` (list users) and `/sair` (quit).
+- The server survives abrupt disconnections (`SIGPIPE` ignored and `send` repeated until everything is sent).
+- The client also uses `select()` to read from the keyboard and the socket at the same time.
 
 ```
 $ ./tcp/servidor_chat 5555
-$ ./tcp/cliente_chat localhost 5555      # num ou mais terminais
+$ ./tcp/cliente_chat localhost 5555      # in one or more terminals
 * Bem-vindo! Comandos: /nick <nome>, /lista, /sair
 /nick Ana
 * anonimo4 passou a chamar-se Ana
@@ -27,17 +27,17 @@ $ ./tcp/cliente_chat localhost 5555      # num ou mais terminais
 * Ligados: Ana Bruno
 ```
 
-## 2. Ping sobre UDP
+## 2. Ping over UDP
 
 `udp/servidor_eco.c` · `udp/cliente_ping.c`
 
-- O servidor de eco devolve cada datagrama ao remetente. Pode **simular perda de pacotes** com uma percentagem dada na linha de comandos.
-- O cliente envia pacotes numerados com a hora de envio e espera pela resposta com um **tempo limite** (`SO_RCVTIMEO`).
-- Os números de sequência servem para ignorar respostas atrasadas de pacotes anteriores, porque o UDP não garante entrega nem ordem.
-- No fim mostra a **taxa de perda** e o **RTT mínimo, médio e máximo**, como o `ping`.
+- The echo server returns each datagram to its sender. It can **simulate packet loss** with a percentage given on the command line.
+- The client sends numbered packets with their send time and waits for each reply with a **timeout** (`SO_RCVTIMEO`).
+- Sequence numbers are used to ignore late replies to earlier packets, because UDP guarantees neither delivery nor order.
+- At the end it shows the **loss rate** and the **minimum, average and maximum RTT**, like `ping`.
 
 ```
-$ ./udp/servidor_eco 6000 30              # 30% de perda simulada
+$ ./udp/servidor_eco 6000 30              # 30% simulated loss
 $ ./udp/cliente_ping localhost 6000 10
 PING UDP localhost:6000, 10 pacotes
 resposta de localhost: seq=1 rtt=0.433 ms
@@ -49,14 +49,16 @@ resposta de localhost: seq=3 rtt=0.182 ms
 rtt min/média/máx = 0.171/0.239/0.433 ms
 ```
 
-## Compilar
+*(The programs' messages are in Portuguese.)*
 
-Funciona em Linux e macOS:
+## Build
+
+Works on Linux and macOS:
 
 ```
 make
 ```
 
-## Conceitos
+## Concepts
 
-`socket`, `bind`, `listen`, `accept`, `connect`, `send`/`recv`, `sendto`/`recvfrom`, multiplexagem com `select`, `getaddrinfo`, ordem de bytes de rede (`htons`/`htonl`), tempos limite em sockets e enquadramento de mensagens sobre TCP.
+`socket`, `bind`, `listen`, `accept`, `connect`, `send`/`recv`, `sendto`/`recvfrom`, multiplexing with `select`, `getaddrinfo`, network byte order (`htons`/`htonl`), socket timeouts and message framing over TCP.
