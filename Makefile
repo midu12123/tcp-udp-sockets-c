@@ -1,7 +1,7 @@
 CC      = gcc
 CFLAGS  = -Wall -Wextra -O2 -std=c11 -D_DEFAULT_SOURCE
 
-BINS = tcp/servidor_chat tcp/cliente_chat udp/servidor_eco udp/cliente_ping
+BINS = tcp/chat_server tcp/chat_client udp/echo_server udp/ping_client
 
 all: $(BINS)
 

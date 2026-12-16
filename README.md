@@ -6,7 +6,7 @@ It has two client-server applications that show the practical differences betwee
 
 ## 1. Multi-client TCP chat
 
-`tcp/servidor_chat.c` · `tcp/cliente_chat.c`
+`tcp/chat_server.c` · `tcp/chat_client.c`
 
 - The server handles **several clients in a single thread** with `select()`, without blocking on any of them.
 - Each client's messages are broadcast to all the others.
@@ -16,8 +16,8 @@ It has two client-server applications that show the practical differences betwee
 - The client also uses `select()` to read from the keyboard and the socket at the same time.
 
 ```
-$ ./tcp/servidor_chat 5555
-$ ./tcp/cliente_chat localhost 5555      # in one or more terminals
+$ ./tcp/chat_server 5555
+$ ./tcp/chat_client localhost 5555      # in one or more terminals
 * Bem-vindo! Comandos: /nick <nome>, /lista, /sair
 /nick Ana
 * anonimo4 passou a chamar-se Ana
@@ -29,7 +29,7 @@ $ ./tcp/cliente_chat localhost 5555      # in one or more terminals
 
 ## 2. Ping over UDP
 
-`udp/servidor_eco.c` · `udp/cliente_ping.c`
+`udp/echo_server.c` · `udp/ping_client.c`
 
 - The echo server returns each datagram to its sender. It can **simulate packet loss** with a percentage given on the command line.
 - The client sends numbered packets with their send time and waits for each reply with a **timeout** (`SO_RCVTIMEO`).
@@ -37,8 +37,8 @@ $ ./tcp/cliente_chat localhost 5555      # in one or more terminals
 - At the end it shows the **loss rate** and the **minimum, average and maximum RTT**, like `ping`.
 
 ```
-$ ./udp/servidor_eco 6000 30              # 30% simulated loss
-$ ./udp/cliente_ping localhost 6000 10
+$ ./udp/echo_server 6000 30              # 30% simulated loss
+$ ./udp/ping_client localhost 6000 10
 PING UDP localhost:6000, 10 pacotes
 resposta de localhost: seq=1 rtt=0.433 ms
 seq=2: sem resposta (tempo esgotado)
